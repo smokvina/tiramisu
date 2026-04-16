@@ -1,0 +1,469 @@
+
+<h2 class="sr-only">Tiramisu Bar Split — dva franšizna kalkulatora: za vlasnika mreže i za kupca franšize</h2>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:1rem 0}
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.5rem}
+.tab{padding:10px 20px;font-size:14px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--color-text-secondary);border-bottom:2px solid transparent;transition:all .15s}
+.tab.active{color:#7B4F2E;border-bottom:2px solid #C9A84C}
+.tab:hover:not(.active){color:var(--color-text-primary)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;text-align:center}
+.metric-lbl{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;line-height:1.3}
+.metric-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.metric-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:3px}
+.metric.highlight{background:#FFF8E7;border:1px solid #C9A84C}
+.metric.highlight .metric-val{color:#7B4F2E}
+.sec-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:var(--color-text-secondary);margin-bottom:5px}
+.field-row{display:flex;align-items:center;gap:8px}
+.field-row input[type=range]{flex:1}
+.field-row .val{font-size:13px;font-weight:500;min-width:80px;text-align:right;color:var(--color-text-primary)}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:1.25rem 0}
+.badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:var(--border-radius-md);font-weight:500}
+.badge-gold{background:#FFF8E7;color:#7B4F2E;border:0.5px solid #C9A84C}
+.badge-green{background:var(--color-background-success);color:var(--color-text-success)}
+.badge-warn{background:var(--color-background-warning);color:var(--color-text-warning)}
+.badge-danger{background:var(--color-background-danger);color:var(--color-text-danger)}
+.proj-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px}
+.proj-row:last-child{border-bottom:none}
+.proj-yr{font-weight:500;min-width:60px;color:var(--color-text-primary)}
+.proj-bar-wrap{flex:1;background:var(--color-background-secondary);border-radius:4px;height:8px;overflow:hidden}
+.proj-bar{height:8px;border-radius:4px;background:#C9A84C;transition:width .4s}
+.proj-num{min-width:90px;text-align:right;font-weight:500;color:#7B4F2E}
+.section{display:none}
+.section.active{display:block}
+.chart-wrap{position:relative;width:100%;height:220px;margin-top:12px}
+.roi-status{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--border-radius-md);margin-top:12px}
+.roi-status.good{background:var(--color-background-success)}
+.roi-status.ok{background:var(--color-background-warning)}
+.roi-status.bad{background:var(--color-background-danger)}
+.roi-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.roi-dot.good{background:var(--color-text-success)}
+.roi-dot.ok{background:var(--color-text-warning)}
+.roi-dot.bad{background:var(--color-text-danger)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--color-text-secondary);margin-bottom:8px}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+</style>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('fransizoR')">Kalkulator — Vlasnik franšize</button>
+    <button class="tab" onclick="switchTab('fransizER')">Kalkulator — Kupac / franšizer</button>
+  </div>
+
+  <!-- ── VLASNIK FRANŠIZE ── -->
+  <div id="fransizoR" class="section active">
+    <div class="grid2" style="gap:1.5rem;align-items:start">
+      <div>
+        <div class="card">
+          <div class="sec-title">Parametri mreže</div>
+          <div class="field">
+            <label>Broj aktivnih poslovnica</label>
+            <div class="field-row"><input type="range" min="1" max="50" step="1" value="10" id="fz-num" oninput="calcFZ()"><span class="val" id="fz-num-v">10</span></div>
+          </div>
+          <div class="field">
+            <label>Prosj. ulazni fee po franšizi (EUR)</label>
+            <div class="field-row"><input type="range" min="5000" max="30000" step="500" value="12000" id="fz-fee" oninput="calcFZ()"><span class="val" id="fz-fee-v">12.000</span></div>
+          </div>
+          <div class="field">
+            <label>Royalty posto (%)</label>
+            <div class="field-row"><input type="range" min="3" max="12" step="0.5" value="6" id="fz-roy" oninput="calcFZ()"><span class="val" id="fz-roy-v">6%</span></div>
+          </div>
+          <div class="field">
+            <label>Marketing fond posto (%)</label>
+            <div class="field-row"><input type="range" min="0.5" max="3" step="0.5" value="1" id="fz-mkt" oninput="calcFZ()"><span class="val" id="fz-mkt-v">1%</span></div>
+          </div>
+          <div class="field">
+            <label>Prosj. bruto promet/poslovnici (EUR/mj)</label>
+            <div class="field-row"><input type="range" min="5000" max="40000" step="500" value="15000" id="fz-rev" oninput="calcFZ()"><span class="val" id="fz-rev-v">15.000</span></div>
+          </div>
+          <hr class="divider">
+          <div class="sec-title">Model naknada centrale</div>
+          <div class="field">
+            <label>Udio royaltya za vlasnika franšize (%)</label>
+            <div class="field-row"><input type="range" min="50" max="100" step="5" value="100" id="fz-share" oninput="calcFZ()"><span class="val" id="fz-share-v">100%</span></div>
+          </div>
+          <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:-8px;margin-bottom:10px">Ako imate master franšizera (npr. Smokvinu), postavite na 60–65%</div>
+          <div class="field">
+            <label>Operativni troškovi centrale / mj (EUR)</label>
+            <div class="field-row"><input type="range" min="0" max="8000" step="200" value="1500" id="fz-ops" oninput="calcFZ()"><span class="val" id="fz-ops-v">1.500</span></div>
+          </div>
+          <hr class="divider">
+          <div class="sec-title">Rast mreže (godišnje)</div>
+          <div class="field">
+            <label>Nove franšize po godini</label>
+            <div class="field-row"><input type="range" min="1" max="15" step="1" value="5" id="fz-grow" oninput="calcFZ()"><span class="val" id="fz-grow-v">5</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="grid2" style="margin-bottom:12px">
+          <div class="metric highlight">
+            <div class="metric-lbl">Neto prihod centrale / mj</div>
+            <div class="metric-val" id="fz-net-mj">—</div>
+            <div class="metric-sub">royalty + marketing − troškovi</div>
+          </div>
+          <div class="metric highlight">
+            <div class="metric-lbl">Neto prihod centrale / god</div>
+            <div class="metric-val" id="fz-net-god">—</div>
+            <div class="metric-sub">pasivni prihod</div>
+          </div>
+        </div>
+        <div class="grid2" style="margin-bottom:12px">
+          <div class="metric">
+            <div class="metric-lbl">Royalty prihod / mj</div>
+            <div class="metric-val" id="fz-r-mj">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-lbl">Marketing fond / mj</div>
+            <div class="metric-val" id="fz-m-mj">—</div>
+          </div>
+        </div>
+        <div class="grid2" style="margin-bottom:12px">
+          <div class="metric">
+            <div class="metric-lbl">Kumulativni ulazni feevi</div>
+            <div class="metric-val" id="fz-fees">—</div>
+            <div class="metric-sub">jednokratno</div>
+          </div>
+          <div class="metric">
+            <div class="metric-lbl">Bruto royalty / mj</div>
+            <div class="metric-val" id="fz-r-gross">—</div>
+            <div class="metric-sub">prije udjela</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px">
+          <div class="sec-title">Raspodjela prihoda</div>
+          <div class="legend">
+            <span><span class="legend-sq" style="background:#C9A84C"></span>Royalty</span>
+            <span><span class="legend-sq" style="background:#7B4F2E"></span>Marketing fond</span>
+            <span><span class="legend-sq" style="background:#D35400"></span>Operativni troškovi</span>
+          </div>
+          <div class="chart-wrap"><canvas id="fz-pie" role="img" aria-label="Raspodjela prihoda centrale po kategorijama"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">5-godišnja projekcija prihoda</div>
+          <div id="fz-proj"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── KUPAC / FRANŠIZER ── -->
+  <div id="fransizER" class="section">
+    <div class="grid2" style="gap:1.5rem;align-items:start">
+      <div>
+        <div class="card">
+          <div class="sec-title">Prodaja i prihodi</div>
+          <div class="field">
+            <label>Dnevni broj porcija (prosjek)</label>
+            <div class="field-row"><input type="range" min="20" max="400" step="5" value="100" id="fr-portions" oninput="calcFR()"><span class="val" id="fr-portions-v">100</span></div>
+          </div>
+          <div class="field">
+            <label>Prosj. cijena porcije (EUR)</label>
+            <div class="field-row"><input type="range" min="2.5" max="7" step="0.5" value="4" id="fr-price" oninput="calcFR()"><span class="val" id="fr-price-v">4,00 EUR</span></div>
+          </div>
+          <div class="field">
+            <label>Radnih dana / mj</label>
+            <div class="field-row"><input type="range" min="20" max="31" step="1" value="28" id="fr-days" oninput="calcFR()"><span class="val" id="fr-days-v">28</span></div>
+          </div>
+          <div class="field">
+            <label>Sezonski koeficijent (1.0 = prosjek)</label>
+            <div class="field-row"><input type="range" min="0.4" max="2.0" step="0.05" value="1.0" id="fr-season" oninput="calcFR()"><span class="val" id="fr-season-v">1.0×</span></div>
+          </div>
+          <hr class="divider">
+          <div class="sec-title">Troškovi poslovanja</div>
+          <div class="field">
+            <label>Trošak sirovina (% od prihoda)</label>
+            <div class="field-row"><input type="range" min="10" max="35" step="1" value="18" id="fr-cogs" oninput="calcFR()"><span class="val" id="fr-cogs-v">18%</span></div>
+          </div>
+          <div class="field">
+            <label>Najam prostora (EUR/mj)</label>
+            <div class="field-row"><input type="range" min="300" max="4000" step="50" value="900" id="fr-rent" oninput="calcFR()"><span class="val" id="fr-rent-v">900</span></div>
+          </div>
+          <div class="field">
+            <label>Osoblje — bruto plaće (EUR/mj)</label>
+            <div class="field-row"><input type="range" min="800" max="6000" step="100" value="2000" id="fr-staff" oninput="calcFR()"><span class="val" id="fr-staff-v">2.000</span></div>
+          </div>
+          <div class="field">
+            <label>Komunalije + ostalo (EUR/mj)</label>
+            <div class="field-row"><input type="range" min="100" max="1200" step="50" value="350" id="fr-util" oninput="calcFR()"><span class="val" id="fr-util-v">350</span></div>
+          </div>
+          <div class="field">
+            <label>Royalty posto (%)</label>
+            <div class="field-row"><input type="range" min="3" max="12" step="0.5" value="6" id="fr-roy" oninput="calcFR()"><span class="val" id="fr-roy-v">6%</span></div>
+          </div>
+          <div class="field">
+            <label>Marketing fond posto (%)</label>
+            <div class="field-row"><input type="range" min="0.5" max="3" step="0.5" value="1" id="fr-mkt" oninput="calcFR()"><span class="val" id="fr-mkt-v">1%</span></div>
+          </div>
+          <hr class="divider">
+          <div class="sec-title">Inicijalna investicija</div>
+          <div class="field">
+            <label>Ulazni franšizni fee (EUR)</label>
+            <div class="field-row"><input type="range" min="5000" max="25000" step="500" value="12000" id="fr-fee" oninput="calcFR()"><span class="val" id="fr-fee-v">12.000</span></div>
+          </div>
+          <div class="field">
+            <label>Oprema i uređenje (EUR)</label>
+            <div class="field-row"><input type="range" min="5000" max="40000" step="1000" value="18000" id="fr-equip" oninput="calcFR()"><span class="val" id="fr-equip-v">18.000</span></div>
+          </div>
+          <div class="field">
+            <label>Radni kapital — rezerva (EUR)</label>
+            <div class="field-row"><input type="range" min="2000" max="15000" step="500" value="6000" id="fr-wcap" oninput="calcFR()"><span class="val" id="fr-wcap-v">6.000</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="grid2" style="margin-bottom:12px">
+          <div class="metric highlight">
+            <div class="metric-lbl">Bruto prihod / mj</div>
+            <div class="metric-val" id="fr-gross">—</div>
+            <div class="metric-sub">porcije × cijena × dani × sezona</div>
+          </div>
+          <div class="metric highlight">
+            <div class="metric-lbl">Neto prihod / mj</div>
+            <div class="metric-val" id="fr-net">—</div>
+            <div class="metric-sub">nakon svih troškova</div>
+          </div>
+        </div>
+        <div class="grid4" style="margin-bottom:12px">
+          <div class="metric">
+            <div class="metric-lbl">Sirovine/mj</div>
+            <div class="metric-val" id="fr-cogs-eur">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-lbl">Royalty/mj</div>
+            <div class="metric-val" id="fr-roy-eur">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-lbl">Ukupna invest.</div>
+            <div class="metric-val" id="fr-total-inv">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-lbl">Neto marža</div>
+            <div class="metric-val" id="fr-margin">—</div>
+          </div>
+        </div>
+
+        <div id="fr-roi-box" class="roi-status good" style="margin-bottom:12px">
+          <div class="roi-dot good" id="fr-roi-dot"></div>
+          <div style="font-size:13px;color:var(--color-text-primary)" id="fr-roi-text">—</div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px">
+          <div class="sec-title">Raspodjela troškova (mj)</div>
+          <div class="legend">
+            <span><span class="legend-sq" style="background:#C9A84C"></span>Sirovine</span>
+            <span><span class="legend-sq" style="background:#7B4F2E"></span>Osoblje</span>
+            <span><span class="legend-sq" style="background:#E67E22"></span>Najam</span>
+            <span><span class="legend-sq" style="background:#95A5A6"></span>Royalty+mkt</span>
+            <span><span class="legend-sq" style="background:#BDC3C7"></span>Ostalo</span>
+          </div>
+          <div class="chart-wrap"><canvas id="fr-pie" role="img" aria-label="Raspodjela troškova franšizera po kategorijama"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">Projekcija povrata investicije (ROI)</div>
+          <div class="legend">
+            <span><span class="legend-sq" style="background:#C9A84C"></span>Kumulativni neto prihod</span>
+            <span><span class="legend-sq" style="background:#7B4F2E;opacity:.3"></span>Investicija (break-even linija)</span>
+          </div>
+          <div class="chart-wrap" style="height:200px"><canvas id="fr-roi-chart" role="img" aria-label="Projekcija kumulativnog neto prihoda i break-even točke"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function fmt(n){return Math.round(n).toLocaleString('hr-HR')+'  EUR'}
+function fmtK(n){n=Math.round(n);return n>=1000?(n/1000).toFixed(1).replace('.',',')+'k EUR':n+' EUR'}
+function pct(n){return n.toFixed(1).replace('.',',')+'%'}
+
+let fzPieChart=null, frPieChart=null, frRoiChart=null;
+
+function switchTab(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='fransizoR') calcFZ(); else calcFR();
+}
+
+function calcFZ(){
+  const num=+document.getElementById('fz-num').value;
+  const fee=+document.getElementById('fz-fee').value;
+  const roy=+document.getElementById('fz-roy').value/100;
+  const mkt=+document.getElementById('fz-mkt').value/100;
+  const rev=+document.getElementById('fz-rev').value;
+  const share=+document.getElementById('fz-share').value/100;
+  const ops=+document.getElementById('fz-ops').value;
+  const grow=+document.getElementById('fz-grow').value;
+
+  document.getElementById('fz-num-v').textContent=num;
+  document.getElementById('fz-fee-v').textContent=fee.toLocaleString('hr-HR');
+  document.getElementById('fz-roy-v').textContent=(+document.getElementById('fz-roy').value)+'%';
+  document.getElementById('fz-mkt-v').textContent=(+document.getElementById('fz-mkt').value)+'%';
+  document.getElementById('fz-rev-v').textContent=rev.toLocaleString('hr-HR');
+  document.getElementById('fz-share-v').textContent=(+document.getElementById('fz-share').value)+'%';
+  document.getElementById('fz-ops-v').textContent=ops.toLocaleString('hr-HR');
+  document.getElementById('fz-grow-v').textContent=grow;
+
+  const royGross=num*rev*roy;
+  const mktGross=num*rev*mkt;
+  const royNet=royGross*share;
+  const mktNet=mktGross*share;
+  const netMj=royNet+mktNet-ops;
+  const cumFee=num*fee;
+
+  document.getElementById('fz-r-gross').textContent=fmtK(royGross);
+  document.getElementById('fz-r-mj').textContent=fmtK(royNet);
+  document.getElementById('fz-m-mj').textContent=fmtK(mktNet);
+  document.getElementById('fz-net-mj').textContent=fmtK(netMj);
+  document.getElementById('fz-net-god').textContent=fmtK(netMj*12);
+  document.getElementById('fz-fees').textContent=fmtK(cumFee);
+
+  // Pie chart
+  const pieData=[royNet, mktNet, ops];
+  if(fzPieChart){fzPieChart.data.datasets[0].data=pieData;fzPieChart.update();return;}
+  fzPieChart=new Chart(document.getElementById('fz-pie'),{
+    type:'doughnut',
+    data:{labels:['Royalty','Marketing fond','Operativni troškovi'],datasets:[{data:pieData,backgroundColor:['#C9A84C','#7B4F2E','#D35400'],borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+Math.round(ctx.raw).toLocaleString('hr-HR')+' EUR/mj'}}}}
+  });
+
+  // 5-year projection
+  let html='';
+  let maxVal=0;
+  const years=[];
+  for(let y=1;y<=5;y++){
+    const n=num+(y-1)*grow;
+    const v=n*rev*(roy+mkt)*share-ops;
+    years.push({y,n,v});
+    if(v>maxVal)maxVal=v;
+  }
+  years.forEach(({y,n,v})=>{
+    const bw=maxVal>0?Math.round(v/maxVal*100):0;
+    html+=`<div class="proj-row"><span class="proj-yr">Godina ${y}</span><span style="font-size:11px;color:var(--color-text-tertiary);min-width:60px">${n} poslav.</span><div class="proj-bar-wrap"><div class="proj-bar" style="width:${bw}%"></div></div><span class="proj-num">${fmtK(v*12)}/god</span></div>`;
+  });
+  document.getElementById('fz-proj').innerHTML=html;
+}
+
+function calcFR(){
+  const portions=+document.getElementById('fr-portions').value;
+  const price=+document.getElementById('fr-price').value;
+  const days=+document.getElementById('fr-days').value;
+  const season=+document.getElementById('fr-season').value;
+  const cogsPct=+document.getElementById('fr-cogs').value/100;
+  const rent=+document.getElementById('fr-rent').value;
+  const staff=+document.getElementById('fr-staff').value;
+  const util=+document.getElementById('fr-util').value;
+  const royPct=+document.getElementById('fr-roy').value/100;
+  const mktPct=+document.getElementById('fr-mkt').value/100;
+  const fee=+document.getElementById('fr-fee').value;
+  const equip=+document.getElementById('fr-equip').value;
+  const wcap=+document.getElementById('fr-wcap').value;
+
+  document.getElementById('fr-portions-v').textContent=portions;
+  document.getElementById('fr-price-v').textContent=price.toFixed(2).replace('.',',')+' EUR';
+  document.getElementById('fr-days-v').textContent=days;
+  document.getElementById('fr-season-v').textContent=season.toFixed(2).replace('.',',')+'×';
+  document.getElementById('fr-cogs-v').textContent=(+document.getElementById('fr-cogs').value)+'%';
+  document.getElementById('fr-rent-v').textContent=rent.toLocaleString('hr-HR');
+  document.getElementById('fr-staff-v').textContent=staff.toLocaleString('hr-HR');
+  document.getElementById('fr-util-v').textContent=util.toLocaleString('hr-HR');
+  document.getElementById('fr-roy-v').textContent=(+document.getElementById('fr-roy').value)+'%';
+  document.getElementById('fr-mkt-v').textContent=(+document.getElementById('fr-mkt').value)+'%';
+  document.getElementById('fr-fee-v').textContent=fee.toLocaleString('hr-HR');
+  document.getElementById('fr-equip-v').textContent=equip.toLocaleString('hr-HR');
+  document.getElementById('fr-wcap-v').textContent=wcap.toLocaleString('hr-HR');
+
+  const gross=portions*price*days*season;
+  const cogs=gross*cogsPct;
+  const royEur=gross*royPct;
+  const mktEur=gross*mktPct;
+  const totalCosts=cogs+rent+staff+util+royEur+mktEur;
+  const net=gross-totalCosts;
+  const margin=gross>0?net/gross*100:0;
+  const totalInv=fee+equip+wcap;
+  const roiMonths=net>0?totalInv/net:999;
+
+  document.getElementById('fr-gross').textContent=fmtK(gross);
+  document.getElementById('fr-net').textContent=fmtK(net);
+  document.getElementById('fr-cogs-eur').textContent=fmtK(cogs);
+  document.getElementById('fr-roy-eur').textContent=fmtK(royEur+mktEur);
+  document.getElementById('fr-total-inv').textContent=fmtK(totalInv);
+  document.getElementById('fr-margin').textContent=pct(margin);
+
+  // ROI status
+  const box=document.getElementById('fr-roi-box');
+  const dot=document.getElementById('fr-roi-dot');
+  const txt=document.getElementById('fr-roi-text');
+  box.className='roi-status';dot.className='roi-dot';
+  if(net<=0){
+    box.classList.add('bad');dot.classList.add('bad');
+    txt.textContent='Poslovnica nije profitabilna uz ove parametre — prilagodi prihode ili smanji troškove.';
+  } else if(roiMonths<=18){
+    box.classList.add('good');dot.classList.add('good');
+    txt.textContent=`Izvrsno — povrat investicije za ${Math.round(roiMonths)} mj (${(roiMonths/12).toFixed(1).replace('.',',')} god). Brže od prosjeka sektora.`;
+  } else if(roiMonths<=36){
+    box.classList.add('ok');dot.classList.add('ok');
+    txt.textContent=`Solidan — povrat investicije za ${Math.round(roiMonths)} mj (${(roiMonths/12).toFixed(1).replace('.',',')} god). Unutar standardnih parametara.`;
+  } else {
+    box.classList.add('bad');dot.classList.add('bad');
+    txt.textContent=`Oprez — povrat investicije za ${Math.round(roiMonths)} mj. Razmotri povećanje prometa ili smanjenje troškova.`;
+  }
+
+  // Pie chart
+  const pieData=[Math.round(cogs),Math.round(staff),Math.round(rent),Math.round(royEur+mktEur),Math.round(util)];
+  if(frPieChart){frPieChart.data.datasets[0].data=pieData;frPieChart.update();}
+  else {
+    frPieChart=new Chart(document.getElementById('fr-pie'),{
+      type:'doughnut',
+      data:{labels:['Sirovine','Osoblje','Najam','Royalty+mkt','Ostalo'],datasets:[{data:pieData,backgroundColor:['#C9A84C','#7B4F2E','#E67E22','#95A5A6','#BDC3C7'],borderWidth:2,borderColor:'#fff'}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+Math.round(ctx.raw).toLocaleString('hr-HR')+' EUR/mj'}}}}
+    });
+  }
+
+  // ROI projection chart
+  const months=36;
+  const labels=[];
+  const cumData=[];
+  const invLine=[];
+  for(let m=0;m<=months;m++){
+    labels.push(m===0?'Start':(m%6===0?`Mj ${m}`:''));
+    cumData.push(Math.round(net*m-totalInv));
+    invLine.push(0);
+  }
+  if(frRoiChart){
+    frRoiChart.data.labels=labels;
+    frRoiChart.data.datasets[0].data=cumData;
+    frRoiChart.update();
+  } else {
+    frRoiChart=new Chart(document.getElementById('fr-roi-chart'),{
+      type:'line',
+      data:{labels,datasets:[
+        {label:'Kumulativni neto',data:cumData,borderColor:'#C9A84C',backgroundColor:'rgba(201,168,76,0.1)',fill:true,tension:0.3,borderWidth:2,pointRadius:0},
+        {label:'Break-even',data:invLine,borderColor:'rgba(123,79,46,0.3)',borderDash:[4,4],borderWidth:1.5,pointRadius:0,fill:false}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        scales:{x:{ticks:{font:{size:11}},grid:{display:false}},y:{ticks:{callback:v=>fmtK(v),font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}},
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+Math.round(ctx.raw).toLocaleString('hr-HR')+' EUR'}}}}
+    });
+  }
+}
+
+calcFZ();
+</script>
